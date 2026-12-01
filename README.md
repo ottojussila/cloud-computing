@@ -1,5 +1,5 @@
 # cloud-computing
-
+Nginx
 Java with Springboot
-PostGreSQL
-JavaFX
+PostGreSQL Database
+JavaFX UI
