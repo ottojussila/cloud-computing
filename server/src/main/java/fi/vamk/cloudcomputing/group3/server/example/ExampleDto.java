@@ -6,7 +6,8 @@ public class ExampleDto {
     private String message;
     private LocalDateTime dateTime;
 
-    public ExampleDto() {}
+    public ExampleDto() {
+    }
 
     public ExampleDto(String message) {
         this.message = message;
