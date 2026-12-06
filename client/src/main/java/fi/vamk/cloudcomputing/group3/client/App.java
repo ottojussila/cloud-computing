@@ -12,7 +12,7 @@ import java.util.concurrent.Executors;
 
 public class App extends Application {
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
-    private final RestClient restClient = RestClient.builder().baseUrl("https://jsonplaceholder.typicode.com").build();
+    private final RestClient restClient = RestClient.builder().baseUrl("http://localhost:8080").build();
 
     @Override
     public void start(Stage stage) {
