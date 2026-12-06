@@ -42,8 +42,9 @@ devicesPageButton.setToggleGroup(toggleGroup);
             } else if (secondPageButton.equals(selectedRadioButton)) {
                 return new SecondPage();
             } else if (devicesPageButton.equals(selectedRadioButton)) {
-                return new DevicesPage();
+                return new DevicesPage(executor, restClient);
             }
+            
 
             return null;
         }, toggleGroup.selectedToggleProperty());

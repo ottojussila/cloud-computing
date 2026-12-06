@@ -1,5 +1,7 @@
 package fi.vamk.cloudcomputing.group3.client.view;
 
+import java.util.concurrent.ExecutorService;
+
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
@@ -20,16 +22,9 @@ import javafx.scene.layout.VBox;
 
 public class DevicesPage extends BorderPane {
 
-    public DevicesPage() {
+    public DevicesPage(ExecutorService executor, RestClient restClient) {
 
-        // Configure the backend connection
-        RestClient restClient = RestClient.builder()
-                .baseUrl(System.getProperty(
-                        "companybrain.api.url",
-                        "http://localhost:8080"
-                ))
-                .build();
-
+        // Use the shared RestClient from App.java
         LaptopService laptopService = new LaptopService(restClient);
 
         // Page heading
@@ -208,10 +203,8 @@ public class DevicesPage extends BorderPane {
                 searchButton.setDisable(false);
             });
 
-            // Start the background thread
-            Thread thread = new Thread(searchTask);
-            thread.setDaemon(true);
-            thread.start();
+            // Execute the search using the shared executor
+            executor.submit(searchTask);
         });
 
         // Allow searching by pressing Enter
