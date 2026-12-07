@@ -6,6 +6,8 @@ import com.vladsch.flexmark.parser.Parser;
 import com.vladsch.flexmark.util.ast.Node;
 import com.vladsch.flexmark.util.data.MutableDataSet;
 import fi.vamk.cloudcomputing.group3.client.model.SupportGuide;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
@@ -28,8 +30,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
-import org.springframework.web.util.UriBuilder;
-import org.springframework.web.util.UriComponentsBuilder;
 
 public class GuidesPage extends BorderPane {
 
@@ -57,8 +57,8 @@ public class GuidesPage extends BorderPane {
     private final ListView<SupportGuide> supportGuideListView = new ListView<>(supportGuides);
     private final WebView webView = new WebView();
     private final TextField searchField = new TextField();
-    private final Button searchButton = new Button("Search");
     private final StringProperty resultProperty = new SimpleStringProperty("");
+    private final BooleanProperty canSearchProperty = new SimpleBooleanProperty(true);
 
     public GuidesPage(ExecutorService executorService, RestClient restClient) {
         this.executorService = executorService;
@@ -68,7 +68,10 @@ public class GuidesPage extends BorderPane {
         title.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
 
         searchField.setPromptText("Search term");
+
+        Button searchButton = new Button("Search");
         searchButton.setOnAction(_ -> getSupportGuides(searchField.getText()));
+        searchButton.disableProperty().bind(canSearchProperty.not());
 
         HBox searchBar = new HBox(10, searchField, searchButton);
 
@@ -81,7 +84,7 @@ public class GuidesPage extends BorderPane {
         supportGuideListView.setCellFactory(_ -> new GuideCell());
         supportGuideListView.getSelectionModel()
                 .selectedItemProperty()
-                .addListener((observable, oldValue, newValue) -> {
+                .addListener((_, _, newValue) -> {
                     if (newValue != null && newValue.markdownContent() != null) {
                         Node node = PARSER.parse(newValue.markdownContent());
                         String html = HTML_RENDERER.render(node);
@@ -104,6 +107,8 @@ public class GuidesPage extends BorderPane {
     }
 
     private void getSupportGuides(String searchTerm) {
+        canSearchProperty.set(false);
+
         Task<List<SupportGuide>> task = new Task<>() {
             @Override
             protected List<SupportGuide> call() {
@@ -129,11 +134,14 @@ public class GuidesPage extends BorderPane {
 
             supportGuideListView.getSelectionModel().clearSelection();
             supportGuides.setAll(guides);
+            canSearchProperty.set(true);
         });
 
-        task.setOnFailed(_ -> resultProperty.setValue("Error! Cannot get support guides"));
+        task.setOnFailed(_ -> {
+            resultProperty.setValue("Error! Cannot get support guides");
+            canSearchProperty.set(true);
+        });
 
-        searchButton.disableProperty().bind(task.runningProperty());
         resultProperty.setValue("Searching..");
 
         executorService.execute(task);
