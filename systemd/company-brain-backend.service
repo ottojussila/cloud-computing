@@ -1,0 +1,19 @@
+[Unit]
+Description=Company Brain Backend Spring Boot application
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=company-brain-backend
+Group=company-brain-backend
+WorkingDirectory=/opt/company-brain-backend
+EnvironmentFile=/etc/company-brain-backend/company-brain-backend.env
+ExecStart=java -jar /opt/company-brain-backend/company-brain-backend.jar
+Restart=on-failure
+RestartSec=5
+SuccessExitStatus=143
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
