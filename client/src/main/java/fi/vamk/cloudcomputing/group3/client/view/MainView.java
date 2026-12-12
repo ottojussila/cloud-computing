@@ -28,9 +28,13 @@ public class MainView extends BorderPane {
         customersPageButton.setToggleGroup(toggleGroup);
 
         RadioButton devicesPageButton = new RadioButton("Devices");
-devicesPageButton.setToggleGroup(toggleGroup);
+        devicesPageButton.setToggleGroup(toggleGroup);
 
-        drawer.getChildren().addAll(firstPageButton, customersPageButton, devicesPageButton);
+        RadioButton guidesPageButton = new RadioButton("Support guides");
+        guidesPageButton.setToggleGroup(toggleGroup);
+
+        drawer.getChildren().addAll(firstPageButton, customersPageButton, devicesPageButton, guidesPageButton);
+
 
         setLeft(drawer);
 
@@ -43,8 +47,9 @@ devicesPageButton.setToggleGroup(toggleGroup);
                 return new CustomersPage(executor, restClient);
             } else if (devicesPageButton.equals(selectedRadioButton)) {
                 return new DevicesPage(executor, restClient);
+            } else if (guidesPageButton.equals(selectedRadioButton)) {
+                return new GuidesPage(executor, restClient);
             }
-            
 
             return null;
         }, toggleGroup.selectedToggleProperty());
