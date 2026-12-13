@@ -1,9 +1,29 @@
+#drawer {
+    -fx-pref-width: 125;
+    -fx-padding: 5;
+}
+
+#drawer .label {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+#drawer .radio-button {
+    -fx-padding: 5;
+}
+
 .radio-button > .radio {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
     -fx-background-radius: 0;
     -fx-border-color: transparent;
     -fx-padding: 0;
+    -fx-min-width: 0;
+    -fx-pref-width: 0;
+    -fx-max-width: 0;
+    -fx-min-height: 0;
+    -fx-pref-height: 0;
+    -fx-max-height: 0;
 }
 
 .radio-button:selected > .radio > .dot {
@@ -11,5 +31,7 @@
 }
 
 .radio-button:selected {
-    -fx-background-color: red;
+    -fx-background-color: rgba(255, 0, 0, 0.25);
+    -fx-font-weight: bold;
+    -fx-background-radius: 5px;
 }

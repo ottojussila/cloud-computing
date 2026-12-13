@@ -3,6 +3,7 @@ package fi.vamk.cloudcomputing.group3.client.view;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.ObjectBinding;
 import javafx.scene.Node;
+import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
@@ -16,34 +17,32 @@ public class MainView extends BorderPane {
 
     public MainView(ExecutorService executor, RestClient restClient) {
         VBox drawer = new VBox();
+        drawer.setId("drawer");
+
+        Label menuLabel = new Label("Menu");
 
         ToggleGroup toggleGroup = new ToggleGroup();
 
-        RadioButton firstPageButton = new RadioButton("First Page");
-        firstPageButton.setToggleGroup(toggleGroup);
-
-        toggleGroup.selectToggle(firstPageButton);
-
         RadioButton customersPageButton = new RadioButton("Customers");
         customersPageButton.setToggleGroup(toggleGroup);
+        customersPageButton.prefWidthProperty().bind(drawer.widthProperty());
 
         RadioButton devicesPageButton = new RadioButton("Devices");
         devicesPageButton.setToggleGroup(toggleGroup);
+        devicesPageButton.prefWidthProperty().bind(drawer.widthProperty());
 
         RadioButton guidesPageButton = new RadioButton("Support guides");
         guidesPageButton.setToggleGroup(toggleGroup);
+        guidesPageButton.prefWidthProperty().bind(drawer.widthProperty());
 
-        drawer.getChildren().addAll(firstPageButton, customersPageButton, devicesPageButton, guidesPageButton);
-
+        drawer.getChildren().addAll(menuLabel, customersPageButton, devicesPageButton, guidesPageButton);
 
         setLeft(drawer);
 
         ObjectBinding<Node> selectedPage = Bindings.createObjectBinding(() -> {
             Toggle selectedRadioButton = toggleGroup.selectedToggleProperty().get();
 
-            if (firstPageButton.equals(selectedRadioButton)) {
-                return new FirstPage(executor, restClient);
-            } else if (customersPageButton.equals(selectedRadioButton)) {
+            if (customersPageButton.equals(selectedRadioButton)) {
                 return new CustomersPage(executor, restClient);
             } else if (devicesPageButton.equals(selectedRadioButton)) {
                 return new DevicesPage(executor, restClient);
@@ -56,10 +55,6 @@ public class MainView extends BorderPane {
 
         centerProperty().bind(selectedPage);
 
-        centerProperty().addListener((observable, oldValue, newValue) -> {
-            if (oldValue instanceof FirstPage firstPage) {
-                firstPage.deactivate();
-            }
-        });
+        toggleGroup.selectToggle(customersPageButton);
     }
 }
