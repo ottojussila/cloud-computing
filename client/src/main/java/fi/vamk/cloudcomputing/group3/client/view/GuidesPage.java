@@ -6,6 +6,8 @@ import com.vladsch.flexmark.parser.Parser;
 import com.vladsch.flexmark.util.ast.Node;
 import com.vladsch.flexmark.util.data.MutableDataSet;
 import fi.vamk.cloudcomputing.group3.client.model.SupportGuide;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -42,11 +44,9 @@ public class GuidesPage extends BorderPane {
     private static final String GUIDE_TEMPLATE;
 
     static {
-        try {
-            GUIDE_TEMPLATE =
-                    Files.readString(Path.of(Objects.requireNonNull(GuidesPage.class.getResource("/guide-template.html"))
-                            .toURI()));
-        } catch (IOException | URISyntaxException e) {
+        try (InputStream inputStream = Objects.requireNonNull(GuidesPage.class.getResourceAsStream("/guide-template.html"))) {
+            GUIDE_TEMPLATE = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
